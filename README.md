@@ -1,2 +1,2 @@
 # Balaji-charity
-Seva dal punya
+Seva dan punya
