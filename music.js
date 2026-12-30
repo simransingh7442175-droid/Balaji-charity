@@ -1,0 +1,22 @@
+(async () => {
+  await loadSettings();
+  const src = [S.music_url, S.music_url2, S.music_url3][(Number(S.music_default) || 1) - 1] || S.music_url;
+  if (!isOn(S.music_on) || !safeUrl(src)) return;
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const m = new Audio(); m.src = src; m.loop = true; m.preload = 'auto';
+  const box = document.createElement('div'); box.className = 'player';
+  box.innerHTML = '<div class="glass panel" hidden><button type="button" class="btn"></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume"><small role="status"></small></div><button type="button" class="glass mfab" aria-label="Music settings" aria-expanded="false">🎵</button>';
+  const [panel, fab] = box.children, [b, v, msg] = panel.children;
+  v.value = get('vol') ?? 0.4; m.volume = +v.value;
+  const sync = () => { b.textContent = m.paused ? 'Sound on' : 'Sound off'; fab.textContent = m.paused ? '🔇' : '🎵'; };
+  const fail = () => { msg.textContent = m.error ? 'Music file load nahi hui: ' + src : 'Sound on dobara dabayein.'; };
+  const play = () => m.play().then(() => msg.textContent = '').catch(fail);
+  m.onplay = m.onpause = sync; m.onerror = fail; sync();
+  fab.onclick = () => { panel.hidden = !panel.hidden; fab.setAttribute('aria-expanded', !panel.hidden); };
+  b.onclick = () => { if (m.paused) { set('music', 'on'); play(); } else { set('music', 'off'); m.pause(); } };
+  v.oninput = () => { m.volume = +v.value; set('vol', v.value); };
+  document.addEventListener('click', e => { if (box.contains(e.target)) return; panel.hidden = true; fab.setAttribute('aria-expanded', false); });
+  document.addEventListener('click', e => { if (!box.contains(e.target) && get('music') !== 'off') play(); }, {once: true});
+  document.body.append(box);
+})();
